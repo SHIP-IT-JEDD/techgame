@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Submissions — Society of Thought</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #f5f0e8;
+  min-height: 100vh;
+  padding: 32px 20px 48px;
+  font-family: Georgia, serif;
+  color: #2c1a0e;
+}
+header {
+  max-width: 960px;
+  margin: 0 auto 28px;
+  text-align: center;
+}
+header h1 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+header p {
+  font-size: 0.95rem;
+  color: #5c3d1e;
+}
+header a {
+  color: #5c3d1e;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  text-decoration: none;
+  border-bottom: 1px solid #c8a87a;
+}
+header a:hover { color: #2c1a0e; }
+
+.panel {
+  max-width: 960px;
+  margin: 0 auto;
+  background: #1a0e04;
+  border: 3px solid #c8a87a;
+  padding: 2rem 2.2rem;
+  color: #f0e8d0;
+}
+.panel h2 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: #c8a87a;
+  margin-bottom: 1.2rem;
+}
+.panel p, .panel li {
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: #e8ddc8;
+  margin-bottom: 0.75rem;
+}
+.panel ol {
+  margin: 0.5rem 0 1rem 1.4rem;
+}
+.panel code {
+  background: #0f0804;
+  padding: 0.15rem 0.4rem;
+  font-size: 0.85rem;
+  color: #c8a87a;
+}
+.panel .warn {
+  background: rgba(231, 76, 60, 0.15);
+  border-left: 3px solid #e74c3c;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.2rem;
+  color: #f0e8d0;
+}
+.panel .warn strong {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: #e74c3c;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #3a2010;
+}
+#count {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: #a08060;
+}
+#refresh-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  background: #c8a87a;
+  color: #1a0e04;
+  border: 2px solid #c8a87a;
+  padding: 0.65rem 1.2rem;
+  cursor: pointer;
+}
+#refresh-btn:hover {
+  background: transparent;
+  color: #c8a87a;
+}
+#status-msg {
+  font-size: 0.9rem;
+  color: #a08060;
+  margin-bottom: 1rem;
+}
+#status-msg.error { color: #e74c3c; }
+
+.submission-card {
+  border-left: 3px solid #c8a87a;
+  padding: 0.75rem 0 0.75rem 1.2rem;
+  margin-bottom: 1.4rem;
+}
+.submission-card:last-child { margin-bottom: 0; }
+.submission-meta {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: #c8a87a;
+  margin-bottom: 0.5rem;
+}
+.submission-meta span { color: #5c3d1e; margin-left: 12px; }
+.submission-answer {
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: #e8ddc8;
+  white-space: pre-wrap;
+}
+#empty-state {
+  text-align: center;
+  color: #a08060;
+  font-style: italic;
+  padding: 2rem 0;
+}
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Society of Thought</h1>
+  <p>Answer submissions dashboard</p>
+  <p style="margin-top:12px;"><a href="index.html">&larr; Back to game</a></p>
+</header>
+
+<div id="server-warning" class="panel hidden">
+  <div class="warn">
+    <strong>Server not detected</strong>
+    This page must be served over HTTP — opening the file directly won't work.
+  </div>
+  <h2>How to start the server</h2>
+  <p>Double-click <code>start.command</code> in the project folder, or run in Terminal:</p>
+  <p><code>cd ~/Desktop/society-of-thought && python3 -m http.server 8080</code></p>
+  <p>Then open: <code>http://localhost:8080/dashboard.html</code></p>
+</div>
+
+<div id="setup-panel" class="panel hidden">
+  <h2>Setup required</h2>
+  <p>Connect Airtable before submissions will appear here.</p>
+  <ol>
+    <li>Create an Airtable base with a table named <code>Submissions</code></li>
+    <li>Add fields: <code>Name</code> (text), <code>Answer</code> (long text), <code>Submitted At</code> (text)</li>
+    <li>Create a token at <a href="https://airtable.com/create/tokens" style="color:#c8a87a;">airtable.com/create/tokens</a> with read + write access</li>
+    <li>Edit <code>config.js</code> with your token, Base ID, and table name</li>
+    <li>Refresh this page</li>
+  </ol>
+</div>
+
+<div id="dashboard" class="panel hidden">
+  <div class="toolbar">
+    <h2>All submissions</h2>
+    <div>
+      <span id="count"></span>
+      <button id="refresh-btn" type="button" style="margin-left:12px;">Refresh</button>
+    </div>
+  </div>
+  <p id="status-msg">Loading…</p>
+  <div id="submissions-list"></div>
+</div>
+
+<script>
+window.AIRTABLE_CONFIG = window.AIRTABLE_CONFIG || {
+  PAT: '',
+  BASE_ID: '',
+  TABLE: 'Submissions'
+};
+</script>
+<script src="config.js" onerror="console.warn('config.js not found')"></script>
+<script src="airtable.js"></script>
+<script>
+'use strict';
+
+const serverWarning = document.getElementById('server-warning');
+const setupPanel = document.getElementById('setup-panel');
+const dashboard = document.getElementById('dashboard');
+const listEl = document.getElementById('submissions-list');
+const statusMsg = document.getElementById('status-msg');
+const countEl = document.getElementById('count');
+
+function isConfigured() {
+  const cfg = window.AIRTABLE_CONFIG || {};
+  return cfg.PAT && !cfg.PAT.startsWith('patXXXX')
+    && cfg.BASE_ID && !cfg.BASE_ID.startsWith('appXXXX');
+}
+
+function formatDate(iso) {
+  if (!iso) return '';
+  try {
+    return new Date(iso).toLocaleString(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    });
+  } catch {
+    return iso;
+  }
+}
+
+function escapeHtml(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderSubmissions(records) {
+  countEl.textContent = records.length + ' submission' + (records.length === 1 ? '' : 's');
+  if (records.length === 0) {
+    listEl.innerHTML = '<p id="empty-state">No submissions yet. Finish the game and submit an answer.</p>';
+    return;
+  }
+  listEl.innerHTML = records.map(r => `
+    <article class="submission-card">
+      <div class="submission-meta">
+        ${escapeHtml(r.name)}
+        <span>${escapeHtml(formatDate(r.submittedAt))}</span>
+      </div>
+      <p class="submission-answer">${escapeHtml(r.answer)}</p>
+    </article>
+  `).join('');
+}
+
+async function loadSubmissions() {
+  dashboard.classList.remove('hidden');
+  statusMsg.className = '';
+  statusMsg.textContent = 'Loading…';
+  listEl.innerHTML = '';
+  try {
+    const records = await AirtableClient.fetchAllSubmissions();
+    statusMsg.textContent = '';
+    renderSubmissions(records);
+  } catch (err) {
+    statusMsg.className = 'error';
+    statusMsg.textContent = err.message || 'Failed to load submissions.';
+  }
+}
+
+function init() {
+  if (window.location.protocol === 'file:') {
+    serverWarning.classList.remove('hidden');
+    return;
+  }
+  if (!window.AirtableClient) {
+    setupPanel.classList.remove('hidden');
+    setupPanel.querySelector('p').textContent = 'Could not load airtable.js — make sure you are running the local server.';
+    return;
+  }
+  if (!isConfigured()) {
+    setupPanel.classList.remove('hidden');
+    return;
+  }
+  loadSubmissions();
+}
+
+document.getElementById('refresh-btn').addEventListener('click', loadSubmissions);
+init();
+</script>
+</body>
+</html>
